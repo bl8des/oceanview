@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="70mm"
+   height="70mm"
+   viewBox="0 0 70 70"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="submit.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.82143478"
+     inkscape:cx="133.30334"
+     inkscape:cy="44.434447"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="0.99999997"
+       spacingy="0.99999997"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="false" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect2"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect2-5"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+  </defs>
+  <g
+     inkscape:label="Слой 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#ffffff;fill-opacity:0;stroke:#6aff5c;stroke-width:5.96677;stroke-opacity:1"
+       id="rect1"
+       width="55.082493"
+       height="54.029232"
+       x="7.9853868"
+       y="7.9853821" />
+    <path
+       style="fill:#ffffff;fill-opacity:0;stroke:#73ff5c;stroke-width:7;stroke-opacity:1"
+       d="m 16.999999,16.999999 c 11.999999,11.731583 23.999998,23.463166 35.999998,35.19475"
+       id="path2-6"
+       sodipodi:nodetypes="cc"
+       transform="matrix(0.06984559,-0.49269312,0.06595277,0.50364815,32.345749,52.400455)"
+       inkscape:original-d="m 16.999999,16.999999 c 11.999999,11.731583 23.999998,23.463167 35.999998,35.19475"
+       inkscape:path-effect="#path-effect2-5"
+       inkscape:label="path2-6" />
+    <path
+       style="fill:#ffffff;fill-opacity:0;stroke:#73ff5c;stroke-width:6.22568;stroke-opacity:1"
+       d="M 16.962888,28.662709 28.538463,42.69809 37.09432,53.072069"
+       id="path3"
+       sodipodi:nodetypes="ccc" />
+    <path
+       style="fill:#ffffff;fill-opacity:0;stroke:#73ff5c;stroke-width:7.20454;stroke-opacity:1"
+       d="M 36.21857,53.64153 45.494578,32.30841 52.35076,16.540455"
+       id="path3-82"
+       sodipodi:nodetypes="ccc" />
+  </g>
+</svg>

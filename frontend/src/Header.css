@@ -1,0 +1,92 @@
+header {
+    display:flex;
+    flex-direction:row;
+    justify-content:center;
+    align-items:stretch;
+    
+    padding-top: 1%;
+    padding-bottom:1%;
+    margin-left: 2%;
+    margin-right: 2%;
+    gap:3%;
+    min-height: 5vh;
+    height: 6vh;
+}
+
+.div-header-bg {
+  /* Semi-transparent background is required */
+  background-color: rgba(65, 65, 65, 0.25); 
+  
+  /* Blurs the area behind the element */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); /* Safari support */
+  border-bottom: 5px solid rgba(62, 62, 62, 0.25); 
+  transition: box-shadow 0.5s ease;
+}
+
+/*
+button {
+    border-radius:30px;
+    background-color: transparent;
+    font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+    font-weight: bold;
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+    border: 1px solid transparent;
+    color: rgb(255, 255, 255);
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    
+    transition: 
+        background 0.3s ease, 
+        color 0.5s ease,
+        border 0.5s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgb(139, 228, 255);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    -webkit-transform: scale3d(1.15, 1.15, 1.15);
+    transform: scale3d(1.15);
+}
+*/ 
+
+.login-btn, .before-logo-btn, .logo-btn {
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+    color: white;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bold;
+    font-size: clamp(1rem, 1vw, 1.5rem);
+    text-decoration: none;
+    border-radius:30px;
+    cursor: pointer;
+
+    transition: 
+        background 0.3s ease, 
+        color 0.5s ease,
+        border 0.5s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.login-btn:hover, .before-logo-btn:hover,  .logo-btn:hover {
+    background: rgba(255, 255, 255, 0.326);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    -webkit-transform: scale3d(1.15, 1.15, 1.15);
+    transform: scale3d(1.15);
+}
+
+.before-logo-btn {
+    margin-left:auto;
+}

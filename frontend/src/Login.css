@@ -1,0 +1,165 @@
+
+.loginpage-btn {
+    border-radius:30px;
+    background-color: transparent;
+    font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+    font-weight: bold;
+    padding-left: 35%;
+    padding-right: 35%;
+    margin: 1%;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: rgb(255, 255, 255);
+    font-size: clamp(1rem, 1.5vw, 1.5rem);
+    cursor: pointer;
+
+    transition: 
+        background 0.3s ease, 
+        color 0.5s ease,
+        border 0.5s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.loginpage-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgb(235, 255, 236);
+    color: rgb(235, 255, 236);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    -webkit-transform: scale3d(1.15, 1.15, 1.15);
+    transform: scale3d(1.15);
+}
+
+.loginForm {
+    flex: auto;
+    display: flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+.loginForm::before {
+    content: '';
+    position: absolute;
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+    border-left: 5px solid rgba(62, 62, 62, 0.25);
+    border-top: 5px solid rgba(62, 62, 62, 0.25);
+    border-right: 5px solid rgba(62, 62, 62, 0.25);
+    top: 15%;
+    bottom: 0%;
+    left: 15%;
+    right: 15%;
+    background:
+        linear-gradient(45deg, rgba(33, 33, 33, 0.25), rgba(109, 108, 108, 0.25)) padding-box;
+}
+
+.loginForm > * {
+    z-index: 1;
+}
+
+.inputLogin, .selectLogin {
+    box-sizing: border-box;
+    outline: none;
+    border: 4px solid rgba(255, 255, 255, 0.12);
+    margin: 0.5%;
+    padding: 0.5%;
+    background: transparent;
+    font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+    font-weight: bold;
+    color: rgb(255, 255, 255);
+    font-size: clamp(1rem, 1.5vw, 1.5rem);
+    transition: 0.7s;
+    width: 28%;
+}
+
+.selectLogin::picker(select) {
+    color: grey;
+}
+
+.inputLogin:focus {
+    border-color: rgba(255, 255, 255, 0.952);
+    background-color: rgba(118, 111, 111, 0.5);
+}
+
+.inputLogin::placeholder {
+    color: rgba(255, 255, 255, 0.952);
+}
+
+.back-btn {
+    align-self: self-start;
+    border: 1px solid transparent;
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+    color: white;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bold;
+    font-size: clamp(1rem, 1vw, 1.5rem);
+    text-decoration: none;
+    border-radius:30px;
+    cursor: pointer;
+    margin: 1.5%;
+
+    transition: 
+        background 0.3s ease, 
+        color 0.5s ease,
+        border 0.5s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgb(173, 236, 255);
+    color: rgb(173, 236, 255);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    -webkit-transform: scale3d(1.15, 1.15, 1.15);
+    transform: scale3d(1.15);
+}
+
+.reg-link {
+    color: var(--linkGradient);
+    color: white;
+    text-decoration: none;
+    transition: 
+    color 0.5s ease;
+    cursor: pointer;
+}
+
+.reg-link:hover { 
+    text-decoration: none;
+    color: rgb(168, 255, 171);
+}
+
+.reg-container > * {
+    font-size: 1.2rem;
+}
+
+.form-btn-container {
+    display: flex;
+    flex-direction:row;
+    justify-content:center;
+    align-items:center;
+    gap: 15%;
+}
+
+.p-formText {
+    font-size: 1.2rem;
+}
+
+.info-btn {
+    vertical-align: top;
+    cursor: pointer;
+    border: none;
+    padding: 0.6rem;
+    background-color: transparent;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;  
+    background-image: url('info.svg');
+}
+
+.info-btn:hover {
+    background-image: url('info_hovered.svg');
+}

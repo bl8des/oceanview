@@ -1,0 +1,73 @@
+services:
+    nginx:
+        image: nginx:alpine
+        ports:
+            - "8080:80"
+        volumes:
+            - ./backend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+            - ./frontend/dist:/usr/share/nginx/html:ro
+        depends_on:
+            - drogon-dev
+
+    drogon-dev:
+        build: ./backend/drogon
+        expose:
+            - "80"
+        volumes:
+            - ./backend/drogon:/app
+            - drogon-build:/app/build
+        working_dir: /app
+        depends_on:
+            postgres:
+                condition: service_healthy
+            db-truncate:
+                condition: service_completed_successfully
+        environment:
+            DB_HOST: postgres
+            DB_PORT: 5432
+            DB_USER: ${POSTGRES_USER:-root}
+            DB_PASSWORD: ${POSTGRES_PASSWORD:-root}
+            DB_NAME: oceanview
+        develop:
+            watch:
+                - action: rebuild
+                  path: ./backend/drogon/controllers
+                - action: rebuild
+                  path: ./backend/drogon/filters
+                - action: rebuild
+                  path: ./backend/drogon/models
+                - action: rebuild
+                  path: ./backend/drogon/CMakeLists.txt
+
+    postgres:
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:-root}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+            POSTGRES_DB: oceanview
+        ports:
+            - "5430:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-root} -d oceanview"]
+            interval: 3s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
+
+    db-truncate:
+        image: postgres:16-alpine
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            PGPASSWORD: ${POSTGRES_PASSWORD:-root}
+        entrypoint: >
+            sh -c "psql -h postgres -U ${POSTGRES_USER:-root} -d oceanview
+            -c 'TRUNCATE TABLE sessions RESTART IDENTITY CASCADE;'"
+        restart: "no"
+
+volumes:
+    drogon-build:
+    postgres-data:
