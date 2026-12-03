@@ -1,28 +1,57 @@
 #include "TableCtrl.h"
+
+#include <drogon/orm/Result.h>
+#include <drogon/orm/Exception.h>
+#include <json/json.h>
+
 #include <iostream>
 
-void TableCtrl::asyncHandleHttpRequest(const HttpRequestPtr& req, std::function<void(const HttpResponsePtr&)>&& callback)
+void TableCtrl::asyncHandleHttpRequest(
+    const HttpRequestPtr& req,
+    std::function<void(const HttpResponsePtr&)>&& callback)
 {
-    const std::shared_ptr<Json::Value> json = req->getJsonObject();
+    auto postgres = drogon::app().getDbClient();
 
-    postgres->execSqlAsync("SELECT * FROM lakes LIMIT $1 OFFSET $2",
+    auto json = req->getJsonObject();
+    std::string limit = json ? (*json)["limit"].asString() : "20";
+    std::string offset = json ? (*json)["offset"].asString() : "0";
+
+    postgres->execSqlAsync(
+        "SELECT l_id, l_name, area, height, water_volume, latitude, longitude "
+        "FROM lake ORDER BY l_id LIMIT $1 OFFSET $2",
         [callback](const drogon::orm::Result& result) {
-            Json::Value resp_json{};
-            
-            std::cout << "TABLE GET" << std::endl;
-            for (auto row : result) {
-                for (auto col : row) {
-                    std::cout << col.as<std::string>() << std::endl;
+            Json::Value resp;
+            Json::Value rows(Json::arrayValue);
+            Json::Value cols(Json::arrayValue);
 
-                    resp_json.append(Json::Value(col.as<std::string>()));
-                }
+            if (result.size() > 0) {
+                for (auto col : result[0]) cols.append(col.name());
             }
 
-            auto resp = HttpResponse::newHttpJsonResponse(resp_json);
-            resp->setStatusCode(k200OK);
-            callback(resp);
+            for (auto row : result) {
+                Json::Value item(Json::objectValue);
+                for (auto col : row) {
+                    item[col.name()] = col.isNull()
+                        ? Json::Value(Json::nullValue)
+                        : Json::Value(col.as<std::string>());
+                }
+                rows.append(item);
+            }
+
+            resp["rows"] = rows;
+            resp["columns"] = cols;
+
+            auto httpResp = HttpResponse::newHttpJsonResponse(resp);
+            httpResp->setStatusCode(k200OK);
+            callback(httpResp);
         },
-        [](const drogon::orm::DrogonDbException& e) {
-            std::cout << e.base().what() << std::endl;
-        }, (*json)["limit"].asString(), (*json)["offset"].asString());
+        [callback](const drogon::orm::DrogonDbException& e) {
+            std::cerr << "TableCtrl DB error: " << e.base().what() << std::endl;
+            Json::Value err;
+            err["error"] = e.base().what();
+            auto httpResp = HttpResponse::newHttpJsonResponse(err);
+            httpResp->setStatusCode(k500InternalServerError);
+            callback(httpResp);
+        },
+        limit, offset);
 }

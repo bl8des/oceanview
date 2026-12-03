@@ -5,6 +5,10 @@ import { useAuth } from './AuthProvider';
 import Loader from './LoginForms/Loader';
 import Popup from './Popup.jsx';
 import {useForm} from 'react-hook-form';
+import DataTable from './DataTable';
+import ExpandButton from './ExpandButton.jsx';
+import AddLakeForm from './AddLakeForm.jsx';
+import EditLakeForm from './EditLakeForm.jsx';
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -12,6 +16,35 @@ function Dashboard() {
     const { auth, setAuth, login, setLogin, isLoading, setIsLoading, role, setRole, setEmail, setAddress, setName,
             name, address, email, } = useAuth();
     const [isEditMode, setEditMode] = useState(false);
+    const [activeCard, setActiveCard] = useState(null); // 0..3 | null
+
+    const toggleCard = (index) => {
+        setActiveCard(prev => (prev === index ? null : index));
+    };
+
+    const [isAddLakeOpen, setIsAddLakeOpen] = useState(false);
+
+    const [isEditTableMode, setIsEditTableMode] = useState(false);
+    const [editingLake, setEditingLake] = useState(null);   // строка, которую редактируем
+
+    const toggleEditTable = () => {
+        setIsEditTableMode(v => !v);
+        setEditingLake(null);   // при выключении режима — сбрасываем
+    };
+
+    const openEditLake = (row) => setEditingLake(row);
+    const closeEditLake = () => setEditingLake(null);
+
+    // role приходит из useAuth() — он уже есть в деструктуризации
+    const canAddLake =
+        role === 'admin' ||
+        role === 'moderator' ||
+        role === 'researcher';
+
+    const openAddLake = () => setIsAddLakeOpen(true);
+    const closeAddLake = () => setIsAddLakeOpen(false);
+
+    const [tableReloadKey, setTableReloadKey] = useState(0);
 
     useEffect(() => {
         if(auth) {
@@ -232,40 +265,134 @@ function Dashboard() {
         )
     }
 
-    if(auth){
+    if (auth) {
         return (
-        <>
-            <div className="dashboard-grid">
-                <div className="grid-item">
-                    <div className='div-header-dashboard'>
-                        <p className='p-header-dashboard'>Данные аккаунта</p>
-                        <button className='dashboard-btn-edit' onClick={handleEdit}>Редактировать</button>
-                        <button className='dashboard-btn' onClick={handleLogout}>Выйти из аккаунта</button>
-                    </div>
-                    <div className="div-line-dashboard" />
-                    {dataEdited && <>
+            <>
+                <div className="dashboard-grid">
+                    {/* 0 — данные аккаунта */}
+                    <div
+                        className={`grid-item ${activeCard === 0 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 0 ? 'grid-item--hidden' : ''}`}
+                    >
                         <div className='div-header-dashboard'>
-                            <p style={{color: 'lime'}}>Данные обновлены</p>
+                            <div className="div-header-dashboard__left">
+                                <p className='p-header-dashboard'>Данные аккаунта</p>
+                                <button className='dashboard-btn-edit' onClick={handleEdit}>Редактировать</button>
+                                <button className='dashboard-btn' onClick={handleLogout}>Выйти из аккаунта</button>
+                            </div>
+                            <ExpandButton isActive={activeCard === 0} onClick={() => toggleCard(0)} />
                         </div>
                         <div className="div-line-dashboard" />
-                    </>}
-                    {printUserData()}
-                </div>
-                <div className="grid-item">
-                    <p className='p-header-dashboard'>2</p>
+                        {dataEdited && <>
+                            <div className='div-header-dashboard'>
+                                <p style={{ color: 'lime' }}>Данные обновлены</p>
+                            </div>
+                            <div className="div-line-dashboard" />
+                        </>}
+                        {printUserData()}
+                    </div>
+
+                    {/* 1..3 — таблицы */}
+                    <div
+                    className={`grid-item ${activeCard === 1 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 1 ? 'grid-item--hidden' : ''}`}
+                    >
+                    {/* --- шапка: только заголовок и кнопки --- */}
+                    <div className='div-header-dashboard'>
+                        <div className="div-header-dashboard__left">
+                            <p className='p-header-dashboard'>Озёра</p>
+
+                            {canAddLake && !isAddLakeOpen && !editingLake && (
+                                <>
+                                    <button
+                                        className='dashboard-btn-add'
+                                        onClick={openAddLake}
+                                    >Добавить</button>
+                                    <button
+                                        className='dashboard-btn-edit'
+                                        onClick={toggleEditTable}
+                                    >
+                                        {isEditTableMode ? 'Готово' : 'Редактировать'}
+                                    </button>
+                                </>
+                            )}
+
+                            {(isAddLakeOpen || editingLake) && (
+                                <button
+                                    className='dashboard-btn'
+                                    onClick={() => {
+                                        if (isAddLakeOpen) closeAddLake();
+                                        if (editingLake) closeEditLake();
+                                    }}
+                                >Назад</button>
+                            )}
+                        </div>
+                        <ExpandButton
+                            isActive={activeCard === 1}
+                            onClick={() => toggleCard(1)}
+                        />
+                    </div>
+
                     <div className="div-line-dashboard" />
+
+                    {/* --- тело: форма добавления / форма редактирования / таблица --- */}
+                    {isAddLakeOpen ? (
+                        <AddLakeForm
+                            onSuccess={() => {
+                                setIsAddLakeOpen(false);
+                                setTableReloadKey(k => k + 1);
+                            }}
+                            onCancel={closeAddLake}
+                        />
+                    ) : editingLake ? (
+                        <EditLakeForm
+                            initial={editingLake}
+                            onSuccess={() => {
+                                setEditingLake(null);
+                                setTableReloadKey(k => k + 1);
+                            }}
+                            onCancel={closeEditLake}
+                        />
+                    ) : (
+                        <DataTable
+                            key={tableReloadKey}
+                            endpoint="/api/table/lakes"
+                            title=""
+                            editMode={isEditTableMode}
+                            onEditRow={openEditLake}
+                            idKey="l_id"
+                        />
+                    )}
                 </div>
-                <div className="grid-item">
-                    <p className='p-header-dashboard'>3</p>
-                    <div className="div-line-dashboard" />
+
+                    <div
+                        className={`grid-item ${activeCard === 2 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 2 ? 'grid-item--hidden' : ''}`}
+                    >
+                        <div className='div-header-dashboard'>
+                            <p className='p-header-dashboard'>Пользователи</p>
+                            <ExpandButton
+                                isActive={activeCard === 2}
+                                onClick={() => toggleCard(2)}
+                            />
+                        </div>
+                        <div className="div-line-dashboard" />
+                        <DataTable endpoint="/api/table/users" title="" />
+                    </div>
+
+                    <div
+                        className={`grid-item ${activeCard === 3 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 3 ? 'grid-item--hidden' : ''}`}
+                    >
+                        <div className='div-header-dashboard'>
+                            <p className='p-header-dashboard'>Измерения</p>
+                            <ExpandButton
+                                isActive={activeCard === 3}
+                                onClick={() => toggleCard(3)}
+                            />
+                        </div>
+                        <div className="div-line-dashboard" />
+                        <DataTable endpoint="/api/table/measurements" title="" />
+                    </div>
                 </div>
-                <div className="grid-item">
-                    <p className='p-header-dashboard'>4</p>
-                    <div className="div-line-dashboard" />
-                </div>
-            </div>
-        </>
-    )
+            </>
+        );
     }
     else {
         return (<Loader/>);

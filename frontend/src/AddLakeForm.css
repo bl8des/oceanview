@@ -1,0 +1,57 @@
+.addLakeForm {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;                /* если полей много — прокрутка внутри карточки */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.25em;
+    padding: 0.5em 0;
+
+    /* тонкий скроллбар, как у .grid-item */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.addLakeForm::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* inputLogin из Login.css имеет width: 28% — в карточке это слишком узко.
+   Переопределяем только внутри формы добавления. */
+.addLakeForm .inputLogin {
+    width: 100%;
+    max-width: 28rem;
+    margin: 0.25em 0;
+    padding: 0.35em 0.5em;
+}
+
+.addLakeForm .p-error {
+    font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+    color: rgb(255, 120, 120);
+    margin: 0;
+}
+
+.addLakeForm .p-formText {
+    font-size: clamp(1rem, 1.3vw, 1.3rem);
+    margin: 0 0 0.5em 0;
+    color: #fff;
+}
+
+.addLakeForm .form-btn-container {
+    margin-top: 0.5em;
+    gap: 8%;
+}
+
+.addLakeForm .loginpage-btn {
+    padding-left: 2em;
+    padding-right: 2em;
+}
+
+.addLakeForm .loginpage-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
