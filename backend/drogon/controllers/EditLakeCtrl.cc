@@ -34,7 +34,12 @@ void EditLakeCtrl::asyncHandleHttpRequest(
         return std::nullopt;
         };
     auto optToString = [](const std::optional<double>& v) -> std::string {
-        return v.has_value() ? std::to_string(*v) : "";
+        if (!v.has_value()) return "";
+        // убираем лишние нули (222.000000 -> 222), чтобы Postgres не ругался на bigint
+        std::string s = std::to_string(*v);
+        s.erase(s.find_last_not_of('0') + 1, std::string::npos);
+        if (s.back() == '.') s.pop_back();
+        return s;
         };
 
     postgres->execSqlAsync(
@@ -44,7 +49,8 @@ void EditLakeCtrl::asyncHandleHttpRequest(
         "  height       = NULLIF($4::text,'')::real, "
         "  water_volume = NULLIF($5::text,'')::real, "
         "  latitude     = NULLIF($6::text,'')::real, "
-        "  longitude    = NULLIF($7::text,'')::real "
+        "  longitude    = NULLIF($7::text,'')::real, "
+        "  p_id         = NULLIF($8::text,'')::bigint " // <-- ДОБАВЛЕНО
         "WHERE l_id = $1 "
         "RETURNING l_id",
         [callback](const drogon::orm::Result& r) {
@@ -72,6 +78,7 @@ void EditLakeCtrl::asyncHandleHttpRequest(
         optToString(asSqlNull((*json)["height"])),
         optToString(asSqlNull((*json)["water_volume"])),
         optToString(asSqlNull((*json)["latitude"])),
-        optToString(asSqlNull((*json)["longitude"]))
+        optToString(asSqlNull((*json)["longitude"])),
+        optToString(asSqlNull((*json)["p_id"]))
     );
 }

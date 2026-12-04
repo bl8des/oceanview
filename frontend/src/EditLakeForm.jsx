@@ -10,6 +10,7 @@ export default function EditLakeForm({ initial, onSuccess, onCancel }) {
     } = useForm({
         shouldUnregister: true,
         defaultValues: {
+            p_id: initial?.p_id ?? '',
             l_name:       initial?.l_name       ?? '',
             area:         initial?.area         ?? '',
             height:       initial?.height       ?? '',
@@ -21,6 +22,7 @@ export default function EditLakeForm({ initial, onSuccess, onCancel }) {
 
     async function onSubmit(data) {
         const payload = {
+            p_id: data.p_id === '' ? null : Number(data.p_id),
             l_id:         Number(initial.l_id),
             l_name:       data.l_name.trim(),
             area:         data.area         === '' ? null : Number(data.area),
@@ -56,7 +58,12 @@ export default function EditLakeForm({ initial, onSuccess, onCancel }) {
     return (
         <form className="addLakeForm" onSubmit={handleSubmit(onSubmit)} noValidate>
             <p className="p-formText">Редактирование озера #{initial.l_id}</p>
-
+            <input
+                className="inputLogin"
+                type="number" step="1" min="1"
+                {...register('p_id')}
+                placeholder="ID измерения (p_id)"
+            />
             <input
                 className="inputLogin"
                 {...register('l_name', {

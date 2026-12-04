@@ -17,7 +17,7 @@ void TableCtrl::asyncHandleHttpRequest(
     std::string offset = json ? (*json)["offset"].asString() : "0";
 
     postgres->execSqlAsync(
-        "SELECT l_id, l_name, area, height, water_volume, latitude, longitude "
+        "SELECT l_id, l_name, area, height, water_volume, latitude, longitude, p_id "
         "FROM lake ORDER BY l_id LIMIT $1 OFFSET $2",
         [callback](const drogon::orm::Result& result) {
             Json::Value resp;

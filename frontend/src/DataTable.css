@@ -55,7 +55,7 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-/* «шапка» — липкая, в полупрозрачном белом, как верх карточек */
+/* «шапка» — липкая, в полупрозрачном белом, как верх карточек
 .dataTable thead th {
     position: sticky;
     top: 0;
@@ -67,6 +67,7 @@
     color: #fff;
     border-bottom: 2px solid rgba(255, 255, 255, 0.35);
 }
+*/
 
 /* чередование строк — едва заметное, в тон .grid-item:hover */
 .dataTable tbody tr:nth-child(even) {
@@ -143,4 +144,51 @@
 
 .dataTable-edit-btn:active {
     transform: scale(0.95);
+}
+
+.dataTable thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Делаем фон непрозрачным (убираем 0.55 в конце) */
+.dataTable thead tr {
+    background: rgb(35, 170, 230); /* Сплошной синий, подходящий под градиент */
+    /* Если хотите точнее подогнать под цвет карточки, можно использовать 
+       background: linear-gradient(rgba(20, 173, 255, 1), rgba(48, 200, 255, 1)); */
+}
+
+.dataTable thead th {
+    background: transparent;
+    position: static;
+    color: #fff;
+    font-weight: bold;
+    padding: 0.5em 0.8em;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    white-space: nowrap;
+}
+
+/* Групповой заголовок (Отходы) */
+.dataTable thead th[colspan] {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Нижний ряд (подписи внутри групп) */
+.dataTable thead tr:nth-child(2) th {
+    font-size: 0.9em;
+    font-weight: normal;
+}
+
+/* 
+   ИСПРАВЛЕНИЕ ГРАНИЦ:
+   1. Для всех th в последней строке
+   2. ДЛЯ ЯЧЕЕК С ROWSPAN (они есть только в первой строке, но визуально внизу)
+*/
+.dataTable thead tr:last-child th,
+.dataTable thead th[rowspan] {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.35);
 }

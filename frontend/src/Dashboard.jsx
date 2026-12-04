@@ -9,6 +9,8 @@ import DataTable from './DataTable';
 import ExpandButton from './ExpandButton.jsx';
 import AddLakeForm from './AddLakeForm.jsx';
 import EditLakeForm from './EditLakeForm.jsx';
+import UserForm from './UserForm.jsx';
+import MeasurementForm from './MeasurementForm.jsx';
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -45,6 +47,45 @@ function Dashboard() {
     const closeAddLake = () => setIsAddLakeOpen(false);
 
     const [tableReloadKey, setTableReloadKey] = useState(0);
+
+    // UserForm
+    const canEditUsers = ['admin', 'moderator'].includes(role);
+
+    const [isAddUserOpen, setIsAddUserOpen]     = useState(false);
+    const [isEditTableUsers, setIsEditTableUsers] = useState(false);
+    const [editingUser, setEditingUser]         = useState(null);
+    const [usersReloadKey, setUsersReloadKey]   = useState(0);
+
+    const openAddUser  = () => setIsAddUserOpen(true);
+    const closeAddUser = () => setIsAddUserOpen(false);
+
+    const toggleEditUsersTable = () => {
+        setIsEditTableUsers(v => !v);
+        setEditingUser(null);
+    };
+
+    const openEditUser  = (row) => setEditingUser(row);
+    const closeEditUser = () => setEditingUser(null);
+
+    // MeasurementForm
+
+    const canEditMeasurements = ['admin', 'moderator', 'researcher'].includes(role);
+
+    const [isAddMeasurementOpen, setIsAddMeasurementOpen]     = useState(false);
+    const [isEditTableMeasurements, setIsEditTableMeasurements] = useState(false);
+    const [editingMeasurement, setEditingMeasurement]         = useState(null);
+    const [measurementsReloadKey, setMeasurementsReloadKey]   = useState(0);
+
+    const openAddMeasurement  = () => setIsAddMeasurementOpen(true);
+    const closeAddMeasurement = () => setIsAddMeasurementOpen(false);
+
+    const toggleEditMeasurementsTable = () => {
+        setIsEditTableMeasurements(v => !v);
+        setEditingMeasurement(null);
+    };
+
+    const openEditMeasurement  = (row) => setEditingMeasurement(row);
+    const closeEditMeasurement = () => setEditingMeasurement(null);
 
     useEffect(() => {
         if(auth) {
@@ -359,38 +400,153 @@ function Dashboard() {
                             editMode={isEditTableMode}
                             onEditRow={openEditLake}
                             idKey="l_id"
+                            hiddenColumns={['p_id']} // <-- ДОБАВИТЬ
                         />
                     )}
                 </div>
+                            <div
+                className={`grid-item ${activeCard === 2 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 2 ? 'grid-item--hidden' : ''}`}
+            >
+                <div className='div-header-dashboard'>
+                    <div className="div-header-dashboard__left">
+                        <p className='p-header-dashboard'>Пользователи</p>
 
-                    <div
-                        className={`grid-item ${activeCard === 2 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 2 ? 'grid-item--hidden' : ''}`}
-                    >
-                        <div className='div-header-dashboard'>
-                            <p className='p-header-dashboard'>Пользователи</p>
-                            <ExpandButton
-                                isActive={activeCard === 2}
-                                onClick={() => toggleCard(2)}
-                            />
-                        </div>
-                        <div className="div-line-dashboard" />
-                        <DataTable endpoint="/api/table/users" title="" />
-                    </div>
+                        {canEditUsers && !isAddUserOpen && !editingUser && (
+                            <>
+                                <button className='dashboard-btn-add' onClick={openAddUser}>
+                                    Добавить
+                                </button>
+                                <button
+                                    className='dashboard-btn-edit'
+                                    onClick={toggleEditUsersTable}
+                                >
+                                    {isEditTableUsers ? 'Готово' : 'Редактировать'}
+                                </button>
+                            </>
+                        )}
 
-                    <div
-                        className={`grid-item ${activeCard === 3 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 3 ? 'grid-item--hidden' : ''}`}
-                    >
-                        <div className='div-header-dashboard'>
-                            <p className='p-header-dashboard'>Измерения</p>
-                            <ExpandButton
-                                isActive={activeCard === 3}
-                                onClick={() => toggleCard(3)}
-                            />
-                        </div>
-                        <div className="div-line-dashboard" />
-                        <DataTable endpoint="/api/table/measurements" title="" />
+                        {(isAddUserOpen || editingUser) && (
+                            <button
+                                className='dashboard-btn'
+                                onClick={() => {
+                                    if (isAddUserOpen) closeAddUser();
+                                    if (editingUser)   closeEditUser();
+                                }}
+                            >Назад</button>
+                        )}
                     </div>
+                    <ExpandButton
+                        isActive={activeCard === 2}
+                        onClick={() => toggleCard(2)}
+                    />
                 </div>
+                <div className="div-line-dashboard" />
+
+                {isAddUserOpen ? (
+                    <UserForm
+                        mode="add"
+                        onSuccess={() => {
+                            setIsAddUserOpen(false);
+                            setUsersReloadKey(k => k + 1);
+                        }}
+                        onCancel={closeAddUser}
+                    />
+                ) : editingUser ? (
+                    <UserForm
+                        mode="edit"
+                        initial={editingUser}
+                        onSuccess={() => {
+                            setEditingUser(null);
+                            setUsersReloadKey(k => k + 1);
+                        }}
+                        onCancel={closeEditUser}
+                    />
+                ) : (
+                    <DataTable
+                        key={usersReloadKey}
+                        endpoint="/api/table/users"
+                        title=""
+                        editMode={isEditTableUsers}
+                        onEditRow={openEditUser}
+                        idKey="u_id"
+                    />
+                )}
+            </div>
+                        <div
+                className={`grid-item ${activeCard === 3 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 3 ? 'grid-item--hidden' : ''}`}
+            >
+                <div className='div-header-dashboard'>
+                    <div className="div-header-dashboard__left">
+                        <p className='p-header-dashboard'>Измерения</p>
+
+                        {canEditMeasurements && !isAddMeasurementOpen && !editingMeasurement && (
+                            <>
+                                <button className='dashboard-btn-add' onClick={openAddMeasurement}>
+                                    Добавить
+                                </button>
+                                <button
+                                    className='dashboard-btn-edit'
+                                    onClick={toggleEditMeasurementsTable}
+                                >
+                                    {isEditTableMeasurements ? 'Готово' : 'Редактировать'}
+                                </button>
+                            </>
+                        )}
+
+                        {(isAddMeasurementOpen || editingMeasurement) && (
+                            <button
+                                className='dashboard-btn'
+                                onClick={() => {
+                                    if (isAddMeasurementOpen) closeAddMeasurement();
+                                    if (editingMeasurement)   closeEditMeasurement();
+                                }}
+                            >Назад</button>
+                        )}
+                    </div>
+                    <ExpandButton
+                        isActive={activeCard === 3}
+                        onClick={() => toggleCard(3)}
+                    />
+                </div>
+                <div className="div-line-dashboard" />
+
+                {isAddMeasurementOpen ? (
+                    <MeasurementForm
+                        mode="add"
+                        onSuccess={() => {
+                            setIsAddMeasurementOpen(false);
+                            setMeasurementsReloadKey(k => k + 1);
+                        }}
+                        onCancel={closeAddMeasurement}
+                    />
+                ) : editingMeasurement ? (
+                    <MeasurementForm
+                        mode="edit"
+                        initial={editingMeasurement}
+                        onSuccess={() => {
+                            setEditingMeasurement(null);
+                            setMeasurementsReloadKey(k => k + 1);
+                        }}
+                        onCancel={closeEditMeasurement}
+                    />
+                ) : (
+                    <DataTable
+                        key={measurementsReloadKey}
+                        endpoint="/api/table/measurements"
+                        title=""
+                        idKey="p_id"
+                        editMode={isEditTableMeasurements}
+                        onEditRow={openEditMeasurement}
+                        columnGroups={[
+                            {
+                                label: 'Отходы',
+                                keys: ['other_count', 'toxic_count', 'organic_count', 'mineral_count'],
+                            },
+                        ]}
+                    />
+                )}
+            </div>
+            </div>
             </>
         );
     }

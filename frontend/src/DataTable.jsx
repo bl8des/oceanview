@@ -11,7 +11,16 @@ function DataTable({
     editMode = false,
     onEditRow = null,
     idKey = 'l_id',
+    columnGroups = [],
+    hiddenColumns = [],
 }) {
+    const groupedKeys = useMemo(
+        () => new Set(columnGroups.flatMap(g => g.keys)),
+        [columnGroups]
+    );
+
+    const hasGroups = columnGroups.length > 0;
+
     const [rows, setRows] = useState([]);
     const [columns, setColumns] = useState([]);
     const [offset, setOffset] = useState(0);
@@ -19,13 +28,15 @@ function DataTable({
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // перевод заголовков — один раз на изменение columns
-    const headers = useMemo(() => translateColumns(columns), [columns]);
-
     const sentinelRef = useRef(null);
     const isLoadingRef = useRef(false);
     const hasMoreRef = useRef(true);
     const offsetRef = useRef(0);
+
+    const headers = useMemo(
+            () => translateColumns(columns).filter(h => !hiddenColumns.includes(h.key)),
+            [columns, hiddenColumns]
+    );
 
     useEffect(() => { isLoadingRef.current = isLoading; }, [isLoading]);
     useEffect(() => { hasMoreRef.current = hasMore; }, [hasMore]);
@@ -86,8 +97,7 @@ function DataTable({
         hasMoreRef.current = true;
         offsetRef.current = 0;
 
-        const t = setTimeout(loadPage, 0);
-        return () => clearTimeout(t);
+        loadPage();
     }, [endpoint, loadPage]);
 
     useEffect(() => {
@@ -110,14 +120,43 @@ function DataTable({
             <p className="dataTable-title">{title}</p>
             <div className="dataTable-scroll">
                 <table className="dataTable">
-                    <thead>
-                        <tr>
-                            {editMode && <th className="dataTable-edit-col" />}
-                            {headers.map(({ key, label }) => (
-                                <th key={key}>{label}</th>
-                            ))}
-                        </tr>
-                    </thead>
+                                <thead>
+                {/* 1-й ряд: либо группа (colSpan), либо одиночная колонка (rowSpan=2) */}
+                <tr>
+                    {editMode && (
+                        <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
+                    )}
+                    {headers.map(({ key, label }) => {
+                        const group = columnGroups.find(g => g.keys.includes(key));
+                        if (group) {
+                            // групповой заголовок рисуем только на первой колонке группы
+                            if (group.keys[0] !== key) return null;
+                            return (
+                                <th key={group.label} colSpan={group.keys.length}>
+                                    {group.label}
+                                </th>
+                            );
+                        }
+                        // колонка вне группы — rowSpan=2 (занимает оба ряда)
+                        return (
+                            <th key={key} rowSpan={hasGroups ? 2 : 1}>
+                                {label}
+                            </th>
+                        );
+                    })}
+                </tr>
+
+                {/* 2-й ряд: подписи колонок внутри групп */}
+                {hasGroups && (
+                    <tr>
+                        {headers.map(({ key, label }) => {
+                            const inGroup = groupedKeys.has(key);
+                            if (!inGroup) return null;   // уже покрыто rowSpan'ом
+                            return <th key={key}>{label}</th>;
+                        })}
+                    </tr>
+                )}
+            </thead>
                     <tbody>
                         {rows.map((row, i) => (
                             <tr key={row[idKey] ?? i}>

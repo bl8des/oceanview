@@ -6,7 +6,8 @@
  */
 export const COLUMN_LABELS = {
     // lake
-    l_id:         'ID',
+    p_id: 'ID',         // ID измерения
+    l_id: 'ID озера',   // ID озера (если есть)
     l_name:       'Название',
     area:         'Площадь',
     height:       'Высота',
@@ -15,20 +16,22 @@ export const COLUMN_LABELS = {
     longitude:    'Долгота',
 
     // user
-    u_id:         'ID',
+    u_id:         'Номер',
     u_name:       'ФИО',
     login:        'Логин',
     job_position: 'Роль',
     email:        'Почта',
     addr:         'Адрес',
-    phone:        'Телефон',
+    tel:        'Телефон',
 
-    // measurement
-    m_id:         'ID',
-    value:        'Значение',
-    measured_at:  'Дата измерения',
-    lake_id:      'Озеро',
-    // ... добавляйте по мере надобности
+    // pollution / measurements
+    transparency:  'Прозрачность',
+    temperature:   'Температура',
+    other_count:   'Другое',
+    toxic_count:   'Токсичные',
+    organic_count: 'Органические',
+    mineral_count: 'Минеральные',
+    ph:            'pH',
 };
 
 /** Перевод одного ключа. */
