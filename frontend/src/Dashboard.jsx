@@ -28,7 +28,7 @@ function Dashboard() {
 
     const [isEditTableMode, setIsEditTableMode] = useState(false);
     const [editingLake, setEditingLake] = useState(null);   // строка, которую редактируем
-
+    
     const toggleEditTable = () => {
         setIsEditTableMode(v => !v);
         setEditingLake(null);   // при выключении режима — сбрасываем
@@ -46,6 +46,99 @@ function Dashboard() {
     const openAddLake = () => setIsAddLakeOpen(true);
     const closeAddLake = () => setIsAddLakeOpen(false);
 
+    // delete mode
+    const [isDeleteTableMode, setIsDeleteTableMode] = useState(false);
+    const [deletingLake, setDeletingLake] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState(null);
+
+    // delete users
+    const [isDeleteTableUsers, setIsDeleteTableUsers] = useState(false);
+    const [deletingUser, setDeletingUser] = useState(null);
+    const [isDeletingUser, setIsDeletingUser] = useState(false);
+    const [deleteUserError, setDeleteUserError] = useState(null);
+
+    const toggleDeleteUsersTable = () => {
+        setIsDeleteTableUsers(v => !v);
+        setIsEditTableUsers(false);
+        setEditingUser(null);
+    };
+
+    const openDeleteUser = (row) => { setDeleteUserError(null); setDeletingUser(row); };
+    const closeDeleteUser = () => { if (!isDeletingUser) setDeletingUser(null); };
+
+    const confirmDeleteUser = async () => {
+        if (!deletingUser) return;
+        setIsDeletingUser(true);
+        setDeleteUserError(null);
+        try {
+            const res = await fetch('/api/user/delete', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ u_id: Number(deletingUser.u_id) }),
+            });
+            if (res.ok) {
+                setDeletingUser(null);
+                setUsersReloadKey(k => k + 1);
+            } else {
+                const data = await res.json().catch(() => ({}));
+                setDeleteUserError(data.error || 'Не удалось удалить запись');
+            }
+        } catch (err) {
+            console.error(err);
+            setDeleteUserError('Ошибка соединения');
+        } finally {
+            setIsDeletingUser(false);
+        }
+    };
+    // свой u_id
+    const [selfId, setSelfId] = useState(null);
+
+    useEffect(() => {
+        if (!auth) return;
+        fetch('/api/user/self', { credentials: 'include' })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => setSelfId(d?.u_id ?? null))
+            .catch(() => {});
+    }, [auth]);
+
+    // режимы редактирования и удаления взаимоисключающие
+    const toggleDeleteTable = () => {
+        setIsDeleteTableMode(v => !v);
+        setIsEditTableMode(false);
+        setEditingLake(null);
+    };
+
+    const openDeleteLake = (row) => { setDeleteError(null); setDeletingLake(row); };
+    const closeDeleteLake = () => { if (!isDeleting) setDeletingLake(null); };
+
+    const confirmDeleteLake = async () => {
+        if (!deletingLake) return;
+        setIsDeleting(true);
+        setDeleteError(null);
+        try {
+            const res = await fetch('/api/lake/delete', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ l_id: Number(deletingLake.l_id) }),
+            });
+            if (res.ok) {
+                setDeletingLake(null);
+                setTableReloadKey(k => k + 1);   // перезагрузка таблицы
+            } else {
+                const data = await res.json().catch(() => ({}));
+                setDeleteError(data.error || 'Не удалось удалить запись');
+            }
+        } catch (err) {
+            console.error(err);
+            setDeleteError('Ошибка соединения');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     const [tableReloadKey, setTableReloadKey] = useState(0);
 
     // UserForm
@@ -61,6 +154,7 @@ function Dashboard() {
 
     const toggleEditUsersTable = () => {
         setIsEditTableUsers(v => !v);
+        setIsDeleteTableUsers(false);
         setEditingUser(null);
     };
 
@@ -81,8 +175,56 @@ function Dashboard() {
 
     const toggleEditMeasurementsTable = () => {
         setIsEditTableMeasurements(v => !v);
+        setIsDeleteTableMeasurements(false);
         setEditingMeasurement(null);
     };
+
+    const toggleDeleteMeasurementsTable = () => {
+        setIsDeleteTableMeasurements(v => !v);
+        setIsEditTableMeasurements(false);
+        setEditingMeasurement(null);
+    };
+
+    const openDeleteMeasurement = (row) => {
+        setDeleteMeasurementError(null);
+        setDeletingMeasurement(row);
+    };
+    const closeDeleteMeasurement = () => {
+        if (!isDeletingMeasurement) setDeletingMeasurement(null);
+    };
+
+    const confirmDeleteMeasurement = async () => {
+        if (!deletingMeasurement) return;
+        setIsDeletingMeasurement(true);
+        setDeleteMeasurementError(null);
+        try {
+            const res = await fetch('/api/measurement/delete', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_id: Number(deletingMeasurement.p_id) }),
+            });
+            if (res.ok) {
+                setDeletingMeasurement(null);
+                setMeasurementsReloadKey(k => k + 1);
+                setTableReloadKey(k => k + 1);   // таблица озёр тоже меняется (p_id -> NULL)
+            } else {
+                const data = await res.json().catch(() => ({}));
+                setDeleteMeasurementError(data.error || 'Не удалось удалить запись');
+            }
+        } catch (err) {
+            console.error(err);
+            setDeleteMeasurementError('Ошибка соединения');
+        } finally {
+            setIsDeletingMeasurement(false);
+        }
+    };
+
+    // delete measurement
+    const [isDeleteTableMeasurements, setIsDeleteTableMeasurements] = useState(false);
+    const [deletingMeasurement, setDeletingMeasurement] = useState(null);
+    const [isDeletingMeasurement, setIsDeletingMeasurement] = useState(false);
+    const [deleteMeasurementError, setDeleteMeasurementError] = useState(null);
 
     const openEditMeasurement  = (row) => setEditingMeasurement(row);
     const closeEditMeasurement = () => setEditingMeasurement(null);
@@ -312,7 +454,7 @@ function Dashboard() {
                 <div className="dashboard-grid">
                     {/* 0 — данные аккаунта */}
                     <div
-                        className={`grid-item ${activeCard === 0 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 0 ? 'grid-item--hidden' : ''}`}
+                        className={`grid-item ${!canEditUsers ? 'grid-item--tall' : ''} ${activeCard === 0 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 0 ? 'grid-item--hidden' : ''}`}
                     >
                         <div className='div-header-dashboard'>
                             <div className="div-header-dashboard__left">
@@ -343,15 +485,12 @@ function Dashboard() {
 
                             {canAddLake && !isAddLakeOpen && !editingLake && (
                                 <>
-                                    <button
-                                        className='dashboard-btn-add'
-                                        onClick={openAddLake}
-                                    >Добавить</button>
-                                    <button
-                                        className='dashboard-btn-edit'
-                                        onClick={toggleEditTable}
-                                    >
+                                    <button className='dashboard-btn-add' onClick={openAddLake}>Добавить</button>
+                                    <button className='dashboard-btn-edit' onClick={toggleEditTable}>
                                         {isEditTableMode ? 'Готово' : 'Редактировать'}
+                                    </button>
+                                    <button className='dashboard-btn-delete' onClick={toggleDeleteTable}>
+                                        {isDeleteTableMode ? 'Готово' : 'Удалить'}
                                     </button>
                                 </>
                             )}
@@ -399,11 +538,14 @@ function Dashboard() {
                             title=""
                             editMode={isEditTableMode}
                             onEditRow={openEditLake}
+                            deleteMode={isDeleteTableMode}
+                            onDeleteRow={openDeleteLake}
                             idKey="l_id"
-                            hiddenColumns={['p_id']} // <-- ДОБАВИТЬ
+                            hiddenColumns={['p_id']}
                         />
                     )}
                 </div>
+                {canEditUsers && ( 
                             <div
                 className={`grid-item ${activeCard === 2 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 2 ? 'grid-item--hidden' : ''}`}
             >
@@ -421,6 +563,9 @@ function Dashboard() {
                                     onClick={toggleEditUsersTable}
                                 >
                                     {isEditTableUsers ? 'Готово' : 'Редактировать'}
+                                </button>
+                                <button className='dashboard-btn-delete' onClick={toggleDeleteUsersTable}>
+                                    {isDeleteTableUsers ? 'Готово' : 'Удаление'}
                                 </button>
                             </>
                         )}
@@ -468,10 +613,13 @@ function Dashboard() {
                         title=""
                         editMode={isEditTableUsers}
                         onEditRow={openEditUser}
+                        deleteMode={isDeleteTableUsers}
+                        onDeleteRow={openDeleteUser}
                         idKey="u_id"
+                        hideRow={(row) => selfId !== null && Number(row.u_id) === Number(selfId)}
                     />
                 )}
-            </div>
+            </div> )}
                         <div
                 className={`grid-item ${activeCard === 3 ? 'grid-item--active' : ''} ${activeCard !== null && activeCard !== 3 ? 'grid-item--hidden' : ''}`}
             >
@@ -489,6 +637,9 @@ function Dashboard() {
                                     onClick={toggleEditMeasurementsTable}
                                 >
                                     {isEditTableMeasurements ? 'Готово' : 'Редактировать'}
+                                </button>
+                                <button className='dashboard-btn-delete' onClick={toggleDeleteMeasurementsTable}>
+                                {isDeleteTableMeasurements ? 'Готово' : 'Удаление'}
                                 </button>
                             </>
                         )}
@@ -530,23 +681,103 @@ function Dashboard() {
                         onCancel={closeEditMeasurement}
                     />
                 ) : (
-                    <DataTable
-                        key={measurementsReloadKey}
-                        endpoint="/api/table/measurements"
-                        title=""
-                        idKey="p_id"
-                        editMode={isEditTableMeasurements}
-                        onEditRow={openEditMeasurement}
-                        columnGroups={[
-                            {
-                                label: 'Отходы',
-                                keys: ['other_count', 'toxic_count', 'organic_count', 'mineral_count'],
-                            },
-                        ]}
-                    />
+                                    <DataTable
+                    key={measurementsReloadKey}
+                    endpoint="/api/table/measurements"
+                    title=""
+                    idKey="p_id"
+                    editMode={isEditTableMeasurements}
+                    onEditRow={openEditMeasurement}
+                    deleteMode={isDeleteTableMeasurements}
+                    onDeleteRow={openDeleteMeasurement}
+                    columnGroups={[
+                                            {
+                                                label: 'Отходы',
+                                                keys: ['other_count', 'toxic_count', 'organic_count', 'mineral_count'],
+                                            },
+                                        ]}
+                />
                 )}
             </div>
             </div>
+            {deletingMeasurement && (
+                <div className="modal-overlay" onClick={closeDeleteMeasurement}>
+                    <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+                        <p className="modal-title">Подтверждение удаления</p>
+                        <p className="modal-text">
+                            Вы действительно хотите удалить измерение #{deletingMeasurement.p_id}?
+                            Озёра, привязанные к нему, останутся, но потеряют связь с измерением.
+                            Это действие нельзя отменить.
+                        </p>
+                        {deleteMeasurementError && <p className="p-error">{deleteMeasurementError}</p>}
+                        <div className="modal-actions">
+                            <button type="button" className="modal-btn modal-btn--danger"
+                                    onClick={confirmDeleteMeasurement} disabled={isDeletingMeasurement}>
+                                {isDeletingMeasurement ? 'Удаление…' : 'Удалить'}
+                            </button>
+                            <button type="button" className="modal-btn"
+                                    onClick={closeDeleteMeasurement} disabled={isDeletingMeasurement}>
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {deletingLake && (
+                <div className="modal-overlay" onClick={closeDeleteLake}>
+                    <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+                        <p className="modal-title">Подтверждение удаления</p>
+                        <p className="modal-text">
+                            Вы действительно хотите удалить озеро
+                            {deletingLake.l_name ? ` «${deletingLake.l_name}»` : ''}?
+                            Это действие нельзя отменить.
+                        </p>
+                        {deleteError && <p className="p-error">{deleteError}</p>}
+                        <div className="modal-actions">
+                            <button
+                                type="button"
+                                className="modal-btn modal-btn--danger"
+                                onClick={confirmDeleteLake}
+                                disabled={isDeleting}
+                            >
+                                {isDeleting ? 'Удалить…' : 'Удалить'}
+                            </button>
+                            <button
+                                type="button"
+                                className="modal-btn"
+                                onClick={closeDeleteLake}
+                                disabled={isDeleting}
+                            >
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {deletingUser && (
+                <div className="modal-overlay" onClick={closeDeleteUser}>
+                    <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+                        <p className="modal-title">Подтверждение удаления</p>
+                        <p className="modal-text">
+                            Вы действительно хотите удалить пользователя
+                            {deletingUser.u_name ? ` «${deletingUser.u_name}»` : ` #${deletingUser.u_id}`}?
+                            Будут удалены его учётная запись, логин и пароль, активные сессии и
+                            привязки к озёрам. Это действие нельзя отменить.
+                        </p>
+                        {deleteUserError && <p className="p-error">{deleteUserError}</p>}
+                        <div className="modal-actions">
+                            <button type="button" className="modal-btn modal-btn--danger"
+                                    onClick={confirmDeleteUser} disabled={isDeletingUser}>
+                                {isDeletingUser ? 'Удаление…' : 'Удалить'}
+                            </button>
+                            <button type="button" className="modal-btn"
+                                    onClick={closeDeleteUser} disabled={isDeletingUser}>
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             </>
         );
     }

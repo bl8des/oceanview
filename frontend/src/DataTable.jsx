@@ -10,9 +10,12 @@ function DataTable({
     pageSize = PAGE_SIZE,
     editMode = false,
     onEditRow = null,
+    deleteMode = false,
+    onDeleteRow = null,
     idKey = 'l_id',
     columnGroups = [],
     hiddenColumns = [],
+    hideRow = null,
 }) {
     const groupedKeys = useMemo(
         () => new Set(columnGroups.flatMap(g => g.keys)),
@@ -36,6 +39,11 @@ function DataTable({
     const headers = useMemo(
             () => translateColumns(columns).filter(h => !hiddenColumns.includes(h.key)),
             [columns, hiddenColumns]
+    );
+
+    const visibleRows = useMemo(
+    () => (hideRow ? rows.filter(r => !hideRow(r)) : rows),
+    [rows, hideRow]
     );
 
     useEffect(() => { isLoadingRef.current = isLoading; }, [isLoading]);
@@ -126,6 +134,9 @@ function DataTable({
                     {editMode && (
                         <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
                     )}
+                    {deleteMode && (
+                        <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
+                    )}
                     {headers.map(({ key, label }) => {
                         const group = columnGroups.find(g => g.keys.includes(key));
                         if (group) {
@@ -158,7 +169,7 @@ function DataTable({
                 )}
             </thead>
                     <tbody>
-                        {rows.map((row, i) => (
+                        {visibleRows.map((row, i) => (
                             <tr key={row[idKey] ?? i}>
                                 {editMode && (
                                     <td className="dataTable-edit-col">
@@ -171,15 +182,26 @@ function DataTable({
                                         />
                                     </td>
                                 )}
+                                {deleteMode && (
+                                    <td className="dataTable-edit-col">
+                                        <button
+                                            type="button"
+                                            className="dataTable-delete-btn"
+                                            onClick={() => onDeleteRow?.(row)}
+                                            title="Удалить"
+                                            aria-label="Удалить"
+                                        />
+                                    </td>
+                                )}
                                 {headers.map(({ key }) => (
                                     <td key={key}>{row[key] ?? ''}</td>
                                 ))}
                             </tr>
                         ))}
-                        {rows.length === 0 && !isLoading && (
+                        {visibleRows.length === 0 && !isLoading && (
                             <tr>
                                 <td
-                                    colSpan={headers.length + (editMode ? 1 : 0)}
+                                    colSpan={headers.length + (editMode ? 1 : 0) + (deleteMode ? 1 : 0)}
                                     className="dataTable-empty"
                                 >
                                     Нет данных
@@ -192,7 +214,7 @@ function DataTable({
                 <div ref={sentinelRef} className="dataTable-sentinel" />
                 {isLoading && <p className="dataTable-status">Загрузка…</p>}
                 {error && <p className="dataTable-status dataTable-error">{error}</p>}
-                {!hasMore && rows.length > 0 && (
+                {!hasMore && visibleRows.length > 0 && (
                     <p className="dataTable-status">— Конец —</p>
                 )}
             </div>

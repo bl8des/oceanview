@@ -61,13 +61,14 @@ void MainCtrl::asyncHandleHttpRequest(const HttpRequestPtr& req, std::function<v
                 std::cout << result[0]["c_id"].as<std::string>() << '\n';
 
                 pg->execSqlAsync("SELECT u_id, job_position, u_name, addr, email FROM users WHERE c_id = $1",
-                    [pg, resp_json, json, jsessionid, callback](const drogon::orm::Result& result) {
+                    [pg, req, resp_json, json, jsessionid, callback](const drogon::orm::Result& result) {
                         (*resp_json)["job_position"] = result[0]["job_position"].as<std::string>();
                         (*resp_json)["name"] = result[0]["u_name"].as<std::string>();
                         (*resp_json)["address"] = result[0]["addr"].as<std::string>();
                         (*resp_json)["email"] = result[0]["email"].as<std::string>();
 
                         std::string uid = result[0]["u_id"].as<std::string>();
+                        req->session()->insert("u_id", result[0]["u_id"].as<long long>());
                         std::cout << "u_id" << '\n';
                         std::cout << uid << '\n';
 

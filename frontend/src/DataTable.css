@@ -146,6 +146,32 @@
     transform: scale(0.95);
 }
 
+.dataTable-delete-btn {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    background-image: url("/cancel.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.3s ease, transform 0.2s ease, filter 0.3s ease;
+    filter: brightness(0) invert(1);
+}
+
+.dataTable-delete-btn:hover {
+    opacity: 1;
+    transform: scale(1.15);
+    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 37, 37, 0.9));
+}
+
+.dataTable-delete-btn:active {
+    transform: scale(0.95);
+}
+
 .dataTable thead {
     position: sticky;
     top: 0;

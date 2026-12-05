@@ -299,6 +299,13 @@
     display: none;
 }
 
+.grid-item--tall:not(.grid-item--active) {
+    grid-column: 1;
+    grid-row: span 2;
+    height: auto;      /* растягивается на высоту двух строк */
+    min-height: 0;
+}
+
 /* чтобы DataTable занимал всё свободное место в активном блоке */
 .grid-item--active > .dataTable-wrapper {
     flex: 1 1 auto;
@@ -346,3 +353,87 @@
     width: 24px;
     height: 24px;
 }
+
+.dashboard-btn-delete {
+    color: white;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: color 0.5s ease, text-decoration-color 0.5s ease;
+    font-size: clamp(0.5rem, 1vw, 1rem);
+    margin: 0;
+}
+
+.dashboard-btn-delete:hover {
+    color: rgb(255, 37, 37);
+    text-decoration-color: rgb(255, 37, 37);
+}
+
+.dashboard-btn-delete:active {
+    color: rgb(208, 28, 28);
+    text-decoration-color: rgb(208, 28, 28);
+}
+
+/* модальное окно */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-window {
+    box-sizing: border-box;
+    width: min(90vw, 28rem);
+    padding: 1.2em 1.5em;
+    border-radius: 24px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    background: linear-gradient(rgb(20, 150, 230), rgb(48, 180, 240));
+    color: #fff;
+    font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+    text-align: start;
+    animation: cardFade 0.2s ease;
+}
+
+.modal-title {
+    font-weight: bold;
+    font-size: clamp(1rem, 1.5vw, 1.4rem);
+    margin: 0 0 0.6em 0;
+}
+
+.modal-text {
+    font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+    margin: 0 0 1em 0;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1em;
+    justify-content: flex-end;
+}
+
+.modal-btn {
+    padding: 0.4em 1.2em;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.modal-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.modal-btn:disabled { opacity: 0.6; cursor: default; }
+
+.modal-btn--danger { border-color: rgb(255, 80, 80); background: rgba(255, 37, 37, 0.5); }
+.modal-btn--danger:hover:not(:disabled) { background: rgba(255, 37, 37, 0.8); }
