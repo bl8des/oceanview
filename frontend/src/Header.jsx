@@ -4,7 +4,8 @@ import { useAuth } from './AuthProvider';
 import { useEffect, useState } from 'react';
 
 function Header() {
-  const { auth, setAuth, isLoading, setIsLoading } = useAuth();
+  const { auth, setAuth, isLoading, setIsLoading, role } = useAuth();
+  const canModerate = ['admin', 'moderator'].includes(role);
 
   const[showAccountBtn, setShowAccountBtn] = useState(false);
   useEffect(() => {
@@ -27,6 +28,11 @@ function Header() {
                     <Link to="/members" className="before-logo-btn">
                         Список участников
                     </Link>
+                    {canModerate && (
+                        <Link to="/notifications" className="notify-link" title="Уведомления" aria-label="Уведомления">
+                            <img src="/notify.svg" alt="" width={22} height={22} />
+                        </Link>
+                    )}
                     <Link to="/dashboard" className="login-btn">Аккаунт</Link>
                 </header>
             </div>

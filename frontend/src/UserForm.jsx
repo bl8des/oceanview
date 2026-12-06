@@ -1,8 +1,15 @@
 import { useForm } from 'react-hook-form';
 import './AddLakeForm.css';   // переиспользуем стили
+import { useAuth } from './AuthProvider';
 
 export default function UserForm({ mode = 'add', initial = null, onSuccess, onCancel }) {
     const isEdit = mode === 'edit';
+
+    const { role: myRole } = useAuth();
+    const isModerator = myRole === 'moderator';
+    const currentRole = initial?.job_position ?? 'norole';
+    // модератор не может редактировать админов и модераторов
+    const forbiddenTarget = isEdit && isModerator && ['admin', 'moderator'].includes(currentRole);
 
     const {
         register,
@@ -115,11 +122,13 @@ export default function UserForm({ mode = 'add', initial = null, onSuccess, onCa
 
             {/* --- роль --- */}
             <select className="selectLogin" {...register('job_position')}>
-                <option value="norole">Нет роли</option>
+                {(!isModerator || currentRole === 'norole') && (
+                    <option value="norole">Нет роли</option>
+                )}
                 <option value="observer">Наблюдатель</option>
                 <option value="researcher">Исследователь</option>
-                <option value="moderator">Модератор</option>
-                <option value="admin">Администратор</option>
+                {!isModerator && <option value="moderator">Модератор</option>}
+                {!isModerator && <option value="admin">Администратор</option>}
             </select>
             {errors.job_position && <p className="p-error">Выберите роль</p>}
 
@@ -173,13 +182,17 @@ export default function UserForm({ mode = 'add', initial = null, onSuccess, onCa
             />
             {errors.email && <p className="p-error">{errors.email.message}</p>}
 
+            {forbiddenTarget && (
+                <p className="p-error">Модератор не может редактировать администраторов и модераторов</p>
+            )}
+
             {errors.root && <p className="p-error">{errors.root.message}</p>}
 
             <div className="form-btn-container">
                 <button type="button" className="loginpage-btn" onClick={onCancel}>
                     Назад
                 </button>
-                <button type="submit" className="loginpage-btn" disabled={isSubmitting}>
+                <button type="submit" className="loginpage-btn" disabled={isSubmitting || forbiddenTarget}>
                     {isSubmitting ? 'Сохранение…' : (isEdit ? 'Сохранить' : 'Добавить')}
                 </button>
             </div>

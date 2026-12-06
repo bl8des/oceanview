@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="177.58513mm"
+   height="193.67448mm"
+   viewBox="0 0 177.58513 193.67448"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="notify.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="true"
+     inkscape:zoom="0.68862935"
+     inkscape:cx="426.20896"
+     inkscape:cy="387.00064"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="-13.707431"
+       originy="-11.627621"
+       spacingx="0.99999997"
+       spacingy="0.99999997"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect2"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1-4"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+    <inkscape:path-effect
+       effect="bspline"
+       id="path-effect1-5"
+       is_visible="true"
+       lpeversion="1.3"
+       weight="33.333333"
+       steps="2"
+       helper_size="0"
+       apply_no_weight="true"
+       apply_with_weight="true"
+       only_selected="false"
+       uniform="false" />
+  </defs>
+  <g
+     inkscape:label="Слой 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-13.70743,-11.627621)">
+    <path
+       id="path1-1"
+       style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:4;stroke-opacity:1"
+       d="m 38.444706,167.16945 c 10.074042,-8.53195 20.147871,-17.06372 27.685036,-37.16342 7.537165,-20.0997 12.536965,-51.7651 22.083473,-72.832884 9.546508,-21.067784 23.424055,-31.376074 37.731495,-31.376075 14.30744,-10e-7 28.29239,10.388074 37.78519,31.415967 9.4928,21.027893 14.4926,52.693292 22.02977,72.792992 7.53716,20.0997 17.61099,28.63147 27.68503,37.16342"
+       transform="matrix(-1,0,0,1,228.4447,-12.16945)"
+       inkscape:original-d="M 38.444706,167.16945 C 48.518748,158.6375 58.592577,150.10573 68.666808,141.57362 73.666907,109.90633 78.666707,78.24093 83.666807,46.573631 97.759722,36.105361 111.51874,25.637507 125.94471,15.16945 c 14.42596,10.468058 28.35165,20.935912 42.27789,31.404182 5.0001,31.667299 9.9999,63.332698 15,94.999988 10.07423,8.53211 20.14806,17.06388 30.2221,25.59583"
+       inkscape:path-effect="#path-effect1-5"
+       sodipodi:nodetypes="ccccccc" />
+    <ellipse
+       style="fill:none;fill-opacity:1;stroke:#ffffff;stroke-width:6.74538;stroke-opacity:1"
+       id="path3"
+       cx="102.49999"
+       cy="185.20145"
+       rx="16.999996"
+       ry="16.727976" />
+    <path
+       style="fill:#030aff;fill-opacity:0;stroke:#ffffff;stroke-width:4;stroke-opacity:1"
+       d="M 14.999999,154.99999 Z"
+       id="path4" />
+    <path
+       style="fill:none;fill-opacity:0;stroke:#ffffff;stroke-width:4.02944;stroke-opacity:1"
+       d="M 13.70743,155.48934 H 191.29256"
+       id="path5" />
+  </g>
+</svg>

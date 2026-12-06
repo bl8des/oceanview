@@ -198,13 +198,6 @@ function Login() {
                         placeholder="Почта"
                     />
                     {finalErrors.email && <p style={{ color: "red" }}>Неверный формат почты</p>}
-                    <select className='selectLogin' {...finalReg("job_position")}>
-                        <option value="" disabled>Выберите роль...</option>
-                        <option value="norole">Нет роли</option>
-                        <option value="researcher">Исследователь</option>
-                        <option value="observer">Наблюдатель</option>
-                    </select>
-                    {finalErrors.job_position && <p style={{ color: "red" }}>Выберите должность</p>}
                     <input className='inputLogin'
                         {...finalReg("username", {pattern: {value: /^[A-я]{2,30}[ ]{0,1}[A-я]{0,30}[ ]{0,1}[A-я]{0,30}$/i}})}
                         placeholder="ФИО"

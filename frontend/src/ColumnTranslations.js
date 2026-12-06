@@ -1,4 +1,15 @@
-// columnTranslations.js
+/** Роли: значение из БД → русская подпись. */
+export const ROLE_LABELS = {
+    admin:      'Администратор',
+    moderator:  'Модератор',
+    researcher: 'Исследователь',
+    observer:   'Наблюдатель',
+    norole:     'Нет роли',
+};
+
+export function translateRole(role) {
+    return ROLE_LABELS[role] ?? role;
+}
 
 /**
  * Словарь: ключ колонки с бэкенда → русская подпись.
@@ -6,14 +17,14 @@
  */
 export const COLUMN_LABELS = {
     // lake
-    p_id: 'ID',         // ID измерения
-    l_id: 'ID озера',   // ID озера (если есть)
+    p_id: 'Номер',         // ID измерения
+    l_id: 'Номер озера',   // ID озера (если есть)
     l_name:       'Название',
-    area:         'Площадь',
-    height:       'Высота',
-    water_volume: 'Объём воды',
-    latitude:     'Широта',
-    longitude:    'Долгота',
+    area:         'Площадь, км²',
+    height:       'Высота, м',
+    water_volume: 'Объём воды, км³',
+    latitude:     'Широта, °',
+    longitude:    'Долгота, °',
 
     // user
     u_id:         'Номер',
@@ -25,13 +36,19 @@ export const COLUMN_LABELS = {
     tel:        'Телефон',
 
     // pollution / measurements
-    transparency:  'Прозрачность',
-    temperature:   'Температура',
-    other_count:   'Другое',
-    toxic_count:   'Токсичные',
-    organic_count: 'Органические',
-    mineral_count: 'Минеральные',
+    transparency:  'Прозрачность, %',
+    temperature:   'Температура, ℃',
+    other_count:   'Другое, кг',
+    toxic_count:   'Токсичные, кг',
+    organic_count: 'Органические, кг',
+    mineral_count: 'Минеральные, кг',
     ph:            'pH',
+
+    // notifications
+    n_id:       'Номер уведомления',
+    created_at: 'Дата',
+    from_role:  'Текущая роль',
+    to_role:    'Запрашиваемая роль',
 };
 
 /** Перевод одного ключа. */

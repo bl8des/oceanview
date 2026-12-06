@@ -91,6 +91,26 @@
     margin-top: 1%;
 }
 
+.dashboard-btn-view {
+    color: white;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: color 0.5s ease, text-decoration-color 0.5s ease;
+    font-size: clamp(0.5rem, 1vw, 1rem);
+    margin: 0;
+}
+
+.dashboard-btn-view:hover {
+    color: rgb(139, 228, 255);
+    text-decoration-color: rgb(139, 228, 255);
+}
+
 .dashboard-btn {
     margin-top: 1%;
     margin-left: 3%;
@@ -437,3 +457,24 @@
 
 .modal-btn--danger { border-color: rgb(255, 80, 80); background: rgba(255, 37, 37, 0.5); }
 .modal-btn--danger:hover:not(:disabled) { background: rgba(255, 37, 37, 0.8); }
+
+.prop-notify-btn {
+    border: none;
+    cursor: pointer;
+    background-color: transparent;
+    background-image: url("/notify.svg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+}
+
+.prop-notify-btn:hover { transform: scale(1.15); }
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}

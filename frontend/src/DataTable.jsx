@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import './DataTable.css';
-import { translateColumns } from './ColumnTranslations';
+import { translateColumns, translateRole } from './ColumnTranslations';
 
 const PAGE_SIZE = 20;
 
@@ -16,6 +16,8 @@ function DataTable({
     columnGroups = [],
     hiddenColumns = [],
     hideRow = null,
+    actions = [],
+    renderCell = null,
 }) {
     const groupedKeys = useMemo(
         () => new Set(columnGroups.flatMap(g => g.keys)),
@@ -23,6 +25,8 @@ function DataTable({
     );
 
     const hasGroups = columnGroups.length > 0;
+
+    const ROLE_KEYS = ['job_position', 'from_role', 'to_role'];
 
     const [rows, setRows] = useState([]);
     const [columns, setColumns] = useState([]);
@@ -134,6 +138,9 @@ function DataTable({
                     {editMode && (
                         <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
                     )}
+                    {actions.length > 0 && (
+                        <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
+                    )}
                     {deleteMode && (
                         <th className="dataTable-edit-col" rowSpan={hasGroups ? 2 : 1} />
                     )}
@@ -182,6 +189,22 @@ function DataTable({
                                         />
                                     </td>
                                 )}
+                                {actions.length > 0 && (
+                                    <td className="dataTable-edit-col">
+                                        <div className="dataTable-actions">
+                                            {actions.map(a => (
+                                                <button
+                                                    key={a.label}
+                                                    type="button"
+                                                    className={`dataTable-act-btn ${a.className || ''}`}
+                                                    onClick={() => a.onClick?.(row)}
+                                                >
+                                                    {a.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </td>
+                                )}
                                 {deleteMode && (
                                     <td className="dataTable-edit-col">
                                         <button
@@ -193,15 +216,16 @@ function DataTable({
                                         />
                                     </td>
                                 )}
-                                {headers.map(({ key }) => (
-                                    <td key={key}>{row[key] ?? ''}</td>
-                                ))}
+                                {headers.map(({ key }) => {
+                                    const custom = renderCell?.(key, row[key], row);
+                                    return <td key={key}>{custom ?? (row[key] ?? '')}</td>;
+                                })}
                             </tr>
                         ))}
                         {visibleRows.length === 0 && !isLoading && (
                             <tr>
                                 <td
-                                    colSpan={headers.length + (editMode ? 1 : 0) + (deleteMode ? 1 : 0)}
+                                    colSpan={headers.length + (editMode ? 1 : 0) + (deleteMode ? 1 : 0) + (actions.length ? 1 : 0)}
                                     className="dataTable-empty"
                                 >
                                     Нет данных

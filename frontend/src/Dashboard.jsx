@@ -11,6 +11,8 @@ import AddLakeForm from './AddLakeForm.jsx';
 import EditLakeForm from './EditLakeForm.jsx';
 import UserForm from './UserForm.jsx';
 import MeasurementForm from './MeasurementForm.jsx';
+import { translateRole } from './ColumnTranslations';
+import { renderMeasurementCell } from './MeasurementStatus.jsx';
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -23,6 +25,9 @@ function Dashboard() {
     const toggleCard = (index) => {
         setActiveCard(prev => (prev === index ? null : index));
     };
+
+    // упрощённый вид для таблицы "Измерения"
+    const [isSimpleMeasurements, setIsSimpleMeasurements] = useState(false);
 
     const [isAddLakeOpen, setIsAddLakeOpen] = useState(false);
 
@@ -282,6 +287,92 @@ function Dashboard() {
         }
     }
 
+    // notification
+    const [isNotifyOpen, setIsNotifyOpen] = useState(false);
+    const [notifyLeft, setNotifyLeft] = useState(5);
+    const [isSendingNotify, setIsSendingNotify] = useState(false);
+    const [notifyError, setNotifyError] = useState(null);
+    const [notifyMsg, setNotifyMsg] = useState(null);
+
+    useEffect(() => {
+        if (!isNotifyOpen) return;
+        setNotifyLeft(5);
+        const t = setInterval(() => setNotifyLeft(s => (s > 0 ? s - 1 : 0)), 1000);
+        return () => clearInterval(t);
+    }, [isNotifyOpen]);
+
+    useEffect(() => {
+        if (!notifyMsg) return;
+        const t = setTimeout(() => setNotifyMsg(null), 3000);
+        return () => clearTimeout(t);
+    }, [notifyMsg]);
+
+    const openNotify = () => { setNotifyError(null); setIsNotifyOpen(true); };
+    const closeNotify = () => { if (!isSendingNotify) setIsNotifyOpen(false); };
+
+    const sendNotify = async () => {
+        setIsSendingNotify(true);
+        setNotifyError(null);
+        try {
+            const res = await fetch('/api/notifications', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({}),
+            });
+            if (res.ok) {
+                setIsNotifyOpen(false);
+                setNotifyMsg('Уведомление отправлено');
+            } else {
+                const data = await res.json().catch(() => ({}));
+                setNotifyError(data.error || 'Не удалось отправить уведомление');
+            }
+        } catch (err) {
+            console.error(err);
+            setNotifyError('Ошибка соединения');
+        } finally {
+            setIsSendingNotify(false);
+        }
+    };
+
+    // смена пароля
+    const [isPwdOpen, setIsPwdOpen] = useState(false);
+    const {
+        register: pwdReg,
+        handleSubmit: pwdHandleSubmit,
+        setError: pwdSetError,
+        reset: pwdReset,
+        getValues: pwdGetValues,
+        formState: { errors: pwdErrors, isSubmitting: isPwdSubmitting },
+    } = useForm();
+
+    const openPwd = () => { pwdReset(); setIsPwdOpen(true); };
+    const closePwd = () => { if (!isPwdSubmitting) setIsPwdOpen(false); };
+
+    async function onPwdSubmit(data) {
+        try {
+            const res = await fetch('/api/password/change', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    oldPassword: data.oldPassword,
+                    newPassword: data.newPassword,
+                }),
+            });
+            if (res.ok) {
+                setIsPwdOpen(false);
+                pwdReset();
+                setDataEdited(true);
+            } else {
+                const body = await res.json().catch(() => ({}));
+                pwdSetError('root', { message: body.error || 'Не удалось сменить пароль' });
+            }
+        } catch {
+            pwdSetError('root', { message: 'Ошибка сети' });
+        }
+    }
+
     // форма для редактирования данных
     const {
         register : editData,
@@ -364,16 +455,6 @@ function Dashboard() {
                             placeholder="Логин" />  
                             {editDataErrors.login && <p className='p-error'>{editDataErrors.login.message}</p>}
                         </>}
-                        {editType === 'job_position' &&
-                        <>
-                            <select className='selectDashboard' {...editData("job_position")}>
-                                <option value="" disabled>Выберите роль...</option>
-                                <option value="norole">Нет роли</option>
-                                <option value="researcher">Исследователь</option>
-                                <option value="observer">Наблюдатель</option>
-                            </select>
-                            {editDataErrors.job_position && <p className='p-error'>Выберите должность</p>}
-                        </>}
                         {editType === 'email' &&
                         <>
                         <input className='inputDashboard'
@@ -422,11 +503,32 @@ function Dashboard() {
                         {isEditMode && editButton('login')}
                     </div>
                     <div className="grid-item-userdata">
-                        {isEditingRole ? editForm('job_position') :
-                        <p className="p-userdata-1">Роль: {role !== 'norole' ? role : 'Пусто'}</p>}
+                        <p className="p-userdata-1">Пароль: ••••••••</p>
                     </div>
                     <div className="grid-item-userdata-1">
-                        {isEditMode && editButton('job_position')}
+                        {isEditMode && (
+                            <button
+                                type="button"
+                                className="prop-edit-btn"
+                                onClick={openPwd}
+                                title="Изменить пароль"
+                                aria-label="Изменить пароль"
+                            />
+                        )}
+                    </div>
+                    <div className="grid-item-userdata">
+                        <p className="p-userdata-1">Роль: {translateRole(role)}</p>
+                    </div>
+                    <div className="grid-item-userdata-1">
+                        {isEditMode && (role === 'observer' || role === 'moderator') && (
+                            <button
+                                type="button"
+                                className="prop-notify-btn"
+                                onClick={openNotify}
+                                title="Запросить повышение должности"
+                                aria-label="Запросить повышение должности"
+                            />
+                        )}
                     </div>
                     <div className="grid-item-userdata">
                         {isEditingEmail ? editForm('email') :
@@ -468,6 +570,12 @@ function Dashboard() {
                         {dataEdited && <>
                             <div className='div-header-dashboard'>
                                 <p style={{ color: 'lime' }}>Данные обновлены</p>
+                            </div>
+                            <div className="div-line-dashboard" />
+                        </>}
+                        {notifyMsg && <>
+                            <div className='div-header-dashboard'>
+                                <p style={{ color: 'lime' }}>{notifyMsg}</p>
                             </div>
                             <div className="div-line-dashboard" />
                         </>}
@@ -653,6 +761,15 @@ function Dashboard() {
                                 }}
                             >Назад</button>
                         )}
+
+                        {!isAddMeasurementOpen && !editingMeasurement && (
+                            <button
+                                className='dashboard-btn-view'
+                                onClick={() => setIsSimpleMeasurements(v => !v)}
+                            >
+                                {isSimpleMeasurements ? 'Подробный вид' : 'Упрощённый вид'}
+                            </button>
+                        )}
                     </div>
                     <ExpandButton
                         isActive={activeCard === 3}
@@ -696,6 +813,7 @@ function Dashboard() {
                                                 keys: ['other_count', 'toxic_count', 'organic_count', 'mineral_count'],
                                             },
                                         ]}
+                    renderCell={isSimpleMeasurements ? renderMeasurementCell : null}
                 />
                 )}
             </div>
@@ -775,6 +893,82 @@ function Dashboard() {
                                 Отмена
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+            {isNotifyOpen && (
+                <div className="modal-overlay" onClick={closeNotify}>
+                    <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+                        <p className="modal-title">Повышение должности</p>
+                        <p className="modal-text">
+                            {role === 'moderator'
+                                ? 'Отправить уведомление администратору для повышения должности до администратора?'
+                                : 'Отправить уведомление модерации для повышения должности?'}
+                        </p>
+                        {notifyError && <p className="p-error">{notifyError}</p>}
+                        <div className="modal-actions">
+                            <button type="button" className="modal-btn"
+                                    onClick={sendNotify}
+                                    disabled={notifyLeft > 0 || isSendingNotify}>
+                                {isSendingNotify ? 'Отправка…' : notifyLeft > 0 ? `ОК (${notifyLeft})` : 'ОК'}
+                            </button>
+                            <button type="button" className="modal-btn"
+                                    onClick={closeNotify} disabled={isSendingNotify}>
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {isPwdOpen && (
+                <div className="modal-overlay" onClick={closePwd}>
+                    <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+                        <p className="modal-title">Смена пароля</p>
+                        <form className="modal-form" onSubmit={pwdHandleSubmit(onPwdSubmit)} noValidate>
+                            <input
+                                className="inputDashboard"
+                                type="password"
+                                autoComplete="current-password"
+                                {...pwdReg('oldPassword', { required: 'Введите текущий пароль' })}
+                                placeholder="Текущий пароль"
+                            />
+                            {pwdErrors.oldPassword && <p className="p-error">{pwdErrors.oldPassword.message}</p>}
+
+                            <input
+                                className="inputDashboard"
+                                type="password"
+                                autoComplete="new-password"
+                                {...pwdReg('newPassword', {
+                                    required: 'Введите новый пароль',
+                                    minLength: { value: 6, message: 'Минимум 6 символов' },
+                                })}
+                                placeholder="Новый пароль"
+                            />
+                            {pwdErrors.newPassword && <p className="p-error">{pwdErrors.newPassword.message}</p>}
+
+                            <input
+                                className="inputDashboard"
+                                type="password"
+                                autoComplete="new-password"
+                                {...pwdReg('repeatPassword', {
+                                    required: 'Повторите новый пароль',
+                                    validate: (v) => v === pwdGetValues('newPassword') || 'Пароли не совпадают',
+                                })}
+                                placeholder="Повторите новый пароль"
+                            />
+                            {pwdErrors.repeatPassword && <p className="p-error">{pwdErrors.repeatPassword.message}</p>}
+
+                            {pwdErrors.root && <p className="p-error">{pwdErrors.root.message}</p>}
+
+                            <div className="modal-actions">
+                                <button type="submit" className="modal-btn" disabled={isPwdSubmitting}>
+                                    {isPwdSubmitting ? 'Сохранение…' : 'Сохранить'}
+                                </button>
+                                <button type="button" className="modal-btn" onClick={closePwd} disabled={isPwdSubmitting}>
+                                    Отмена
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}

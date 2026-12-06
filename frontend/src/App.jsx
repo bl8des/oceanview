@@ -4,6 +4,7 @@ import Dashboard from './Dashboard.jsx'
 import MainBlock from './MainBlock.jsx'
 import './App.css'
 import { ViewTransition } from 'react'
+import Notifications from './Notifications.jsx';
 
 function App() {
 
@@ -17,6 +18,7 @@ function App() {
             </>} />
           <Route path="/login" element = {<Login />} />
           <Route path="/dashboard" element = {<Dashboard />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </ViewTransition>
     </>

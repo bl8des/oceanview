@@ -31,7 +31,7 @@ void RegisterCtrl::asyncHandleHttpRequest(const HttpRequestPtr& req, std::functi
             callback(resp);
         },
         (*json)["loginReg"].asString(), bcrypt::generateHash((*json)["passwordReg"].asString()),
-        (*json)["job_position"].asString(), (*json)["username"].asString(),
+        std::string("observer"), (*json)["username"].asString(),
         (*json)["phone"].asString(), (*json)["address"].asString(),
         (*json)["passport"].asString(), (*json)["email"].asString());
 }

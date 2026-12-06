@@ -15,7 +15,7 @@ void MeasurementsTableCtrl::asyncHandleHttpRequest(
     std::string offset = json ? (*json)["offset"].asString() : "0";
 
     postgres->execSqlAsync(
-        "SELECT p.p_id, l.l_id, l.l_name, p.transparency, "
+        "SELECT p.p_id, l.l_id, l.l_name, "
         "       p.transparency, p.temperature, "
         "       p.other_count, p.toxic_count, p.organic_count, p.mineral_count, "
         "       p.ph "
