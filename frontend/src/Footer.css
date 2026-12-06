@@ -1,0 +1,20 @@
+.div-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;   /* горизонтальный центр содержимого */
+    gap: 0.6em;                /* вместо column-gap: 5%, проценты тут ненадёжны */
+    width: 100%;               /* занять всю ширину, чтобы было относительно чего центрировать */
+    box-sizing: border-box;
+}
+
+.p-footer {
+    margin: 0;                 /* у <p> есть стандартные отступы, из-за них текст выглядит смещённым вниз */
+    white-space: nowrap;
+}
+
+.div-footer img {
+    width: 1.5em;              /* зафиксируйте размер иконки */
+    height: 1.5em;
+    flex-shrink: 0;            /* не даёт иконке сжиматься */
+}

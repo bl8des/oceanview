@@ -3,7 +3,10 @@ import './Footer.css'
 export default function Footer(){
     return (
         <>
-        <a className="footer">footer</a>
+        <div className="div-footer">
+            <img src="favicon.svg"/>
+            <p className="p-footer">OceanView 2026</p>
+        </div>
         </>
     )
 }

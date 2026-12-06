@@ -10,54 +10,143 @@
     inherits: false;
 }
 
-.tr-main {
-    display: flex;
-    flex-direction:row;
-    justify-content:center;
-    align-items:center;
+.main-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, minmax(14vw, auto));
+    gap: clamp(1rem, 2vw, 2rem);
+    padding: 1.8%;
 }
 
-.td-main, .td-header {
+/* одна ячейка: colspan = 2, rowspan = 2 */
+.main-card {
+    grid-area: 1 / 1 / 3 / 3;
+    box-sizing: border-box;
+    min-width: 0;
+
     font-family: 'Roboto', 'Helvetica Neue', sans-serif;
     font-weight: bold;
+    text-align: start;
     border-radius: 30px;
     border: 4px solid transparent;
     background:
         linear-gradient(rgba(20, 173, 255, 0.5), rgba(48, 200, 255, 0.7)) padding-box,
         linear-gradient(45deg, var(--gradColor1), var(--gradColor2)) border-box;
     color: rgb(255, 255, 255);
-
-    /*     background-blend-mode: hard-light, normal; - надо попробовать */
-    padding: 0.7em;
-    margin: 1em;
-    width: 50%;
-    height: 15vw;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    -ms-overflow-style: none;  /* Internet Explorer 10+ */
-    scrollbar-width: none;  /* Firefox, Safari 18.2+, Chromium 121+ */
+    padding: 0.7em 1.2em 1.2em;
     font-size: clamp(1rem, 2vw, 1.5rem);
     transition:
         background 0.5s ease,
         --gradColor1 1s,
         --gradColor2 1s,
         border 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    
 }
 
-.td-main:hover, .td-header:hover {
+.main-card:hover {
     --gradColor1: rgba(130, 211, 255, 0.5);
-    --gradColor2: rgba(255,255,255, 0.5);
+    --gradColor2: rgba(255, 255, 255, 0.5);
 }
 
-.td-header {
-    text-align: start;
+.main-title {
+    margin: 0.2em 0 0 0;
+    font-size: 1em;
 }
 
-.div-line {
-    border: 3px solid rgba(255, 255, 255, 0.2);;
-    margin-left: -0.7em;
-    margin-right: -0.7em;
-    margin-top: 0.7em;
-    margin-bottom: 0.7em;
+.main-subtitle {
+    margin: 1.2em 0 0.5em 0;
+    font-size: 0.75em;
+    opacity: 0.9;
 }
+
+.main-line {
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    margin: 0.7em -1.2em;
+}
+
+.main-text {
+    font-weight: normal;
+    font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+    margin: 0 0 1em 0;
+    line-height: 1.5;
+}
+
+/* плитки статистики */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.8em;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    padding: 0.7em 0.9em;
+    border-radius: 18px;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    transition: background 0.3s ease;
+}
+
+.stat-tile:hover { background: rgba(130, 211, 255, 0.25); }
+
+.stat-value {
+    font-size: clamp(1.2rem, 2vw, 1.8rem);
+}
+
+.stat-label {
+    font-weight: normal;
+    font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+    opacity: 0.9;
+}
+
+/* отходы */
+.waste-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    font-size: clamp(0.8rem, 1vw, 1rem);
+}
+
+.waste-row {
+    display: grid;
+    grid-template-columns: 9em 1fr 5em;
+    align-items: center;
+    gap: 0.8em;
+}
+
+.waste-label { font-weight: normal; }
+.waste-num   { text-align: end; }
+
+.waste-bar {
+    height: 0.8em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+}
+
+.waste-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    transition: width 0.6s ease;
+}
+
+/* последние озёра */
+.recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+}
+
+.recent-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.4em 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    font-weight: normal;
+}
+
+.recent-area { opacity: 0.85; }
